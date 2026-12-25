@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codeck para Windows</title>
+<meta name="description" content="Tus conversaciones con Claude Code, las terminales, los archivos y el Git de todos tus servidores, en un programa para Windows que gasta muy poco.">
+<meta property="og:title" content="Codeck para Windows">
+<meta property="og:description" content="Todos tus Claude Code, en una sola ventana.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jesuslopezdaw.github.io/codeck-download/">
+<meta property="og:image" content="https://jesuslopezdaw.github.io/codeck-download/img/portada.png">
+<meta name="theme-color" content="#0c2a35">
+<link rel="icon" href="img/icono.png">
+<link rel="preload" href="fuentes/Geist-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Geist;font-weight:400;font-display:swap;src:url(fuentes/Geist-Regular.woff2) format("woff2")}
+@font-face{font-family:Geist;font-weight:600;font-display:swap;src:url(fuentes/Geist-SemiBold.woff2) format("woff2")}
+/* La noche es el color de la cara de Codi y la luz, el de su llama: cambia al elegirle otra skin. */
+:root{color-scheme:light;--noche:#0c2a35;--noche2:#123a47;--luz:#9deee2;--tinta:#0c2a35;--suave:#48656f;--claro:#eefaf8;--raya:#c9e4e1}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--tinta);font:17px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.08;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.4vw,68px)}
+h2{font-size:clamp(30px,3.6vw,46px)}
+h3{font-size:20px;letter-spacing:-.01em;line-height:1.25}
+p{margin:0;text-wrap:pretty}
+img,video{display:block;max-width:100%;height:auto}
+a{color:inherit}
+.banda{padding:clamp(56px,8vw,112px) max(5vw,20px)}
+.dentro{max-width:1200px;margin-inline:auto}
+.noche{background:var(--noche);color:#fff}
+.noche p{color:#bcd5da}
+:focus-visible{outline:3px solid var(--luz);outline-offset:3px}
+main section:not(.noche) :focus-visible{outline-color:#1c7d92}
+
+.arriba{display:flex;align-items:center;gap:28px;padding-block:20px;font-size:16px}
+.arriba b{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;margin-right:auto}
+.arriba a{text-decoration:none;color:#d5e8eb;padding-block:10px}
+.arriba a:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}
+
+.portada{padding-block:0;background:radial-gradient(56vw 46vw at 76% 34%,color-mix(in srgb,var(--luz) 26%,var(--noche)),transparent 72%) var(--noche)}
+.saludo{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:24px}
+.saludo p.entrada{font-size:20px;max-width:31em;margin-top:22px}
+.saludo canvas{width:100%;height:clamp(300px,40vw,540px)}
+.botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 24px;border:0;border-radius:14px;background:var(--luz);color:#0c2a35;font:600 18px/1.2 Geist,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,transform .2s}
+.boton:hover{background:#fff}
+.boton:active{transform:scale(.98)}
+.boton.otro{background:#ffffff1c;color:#fff}
+.boton.otro:hover{background:#ffffff30}
+.saludo .dato{margin-top:16px;font-size:15px}
+.ventana{border-radius:12px;overflow:hidden;background:#191919;box-shadow:0 0 0 1px #ffffff1f,0 30px 70px -20px #04141bcc}
+.ventana img{width:100%}
+/* La ventana cae a medias sobre lo que viene después. */
+.pantalla{margin-top:8px;background:linear-gradient(transparent 62%,#fff 62%);margin-inline:calc(-1*max(5vw,20px));padding-inline:max(5vw,20px)}
+.pie-foto{color:var(--suave)!important;font-size:15px;margin-top:16px}
+
+.cosa{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:center}
+.cosa+.cosa{margin-top:clamp(64px,9vw,120px)}
+.cosa:nth-child(even){grid-template-columns:minmax(0,7fr) minmax(0,4fr)}
+.cosa:nth-child(even) .texto{order:2}
+.cosa h2{font-size:clamp(27px,2.9vw,38px)}
+.cosa p{margin-top:16px;color:var(--suave)}
+.cosa .ventana{box-shadow:0 0 0 1px #0c2a3522,0 24px 50px -22px #0c2a3580}
+kbd{font:600 .86em Geist,system-ui,sans-serif;white-space:nowrap;background:var(--claro);border:1px solid var(--raya);border-radius:6px;padding:2px 7px;color:var(--tinta)}
+
+.gestos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,72px);align-items:center}
+.gestos canvas{width:100%;height:clamp(300px,38vw,470px)}
+.gestos h2+p{margin-top:16px}
+fieldset{border:0;padding:0;margin:30px 0 0}
+legend{padding:0;margin-bottom:12px;font-weight:600}
+.opciones{display:flex;flex-wrap:wrap;gap:8px}
+.opciones label{position:relative;cursor:pointer}
+.opciones input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.opciones span{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--noche2);color:#e6f3f5;font-size:16px;transition:background .2s}
+.opciones label:hover span{background:#1b4d5d}
+.opciones :checked+span{background:var(--luz);color:#0c2a35;font-weight:600}
+.opciones :focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.opciones i{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px #0c2a3540}
+#dice{min-height:3.1em;margin-top:16px;color:#fff}
+
+.claro{background:var(--claro)}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
+.cifras b{display:block;font-size:clamp(40px,6.2vw,84px);line-height:1;letter-spacing:-.045em;font-weight:600;color:#17677b}
+.cifras span{display:block;margin-top:10px;color:var(--suave);max-width:19em}
+.novedades{columns:2;column-gap:clamp(32px,6vw,88px);margin:40px 0 0;padding:0;list-style:none}
+.novedades li{break-inside:avoid;padding-block:18px;border-top:1px solid var(--raya)}
+.novedades p{margin-top:6px;color:var(--suave)}
+.enlace{display:inline-block;margin-top:28px;font-weight:600;color:#17677b;text-underline-offset:5px;padding-block:8px}
+
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin:44px 0 0;padding:0;list-style:none}
+.pasos h3{color:var(--luz)}
+.pasos p{margin-top:10px}
+.noche code{color:#fff;font:inherit;font-weight:600}
+.final{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-top:44px}
+.final .botones{margin:0}
+.preguntas{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px clamp(24px,5vw,72px)}
+details{border-top:1px solid var(--raya)}
+details:last-child{border-bottom:1px solid var(--raya)}
+summary{display:flex;justify-content:space-between;gap:16px;padding:18px 0;font-weight:600;font-size:18px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:10px;height:10px;margin:7px 4px 0;border:solid #17677b;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
+[open]>summary::after{transform:translateY(5px) rotate(225deg)}
+details p{padding:0 40px 20px 0;color:var(--suave)}
+details code{overflow-wrap:anywhere;font-size:15px}
+footer{background:var(--noche);color:#bcd5da;padding:28px max(5vw,20px);font-size:15px}
+footer .dentro{display:flex;flex-wrap:wrap;gap:8px 28px}
+footer a{padding-block:6px}
+
+@media(max-width:820px){
+  .arriba a:not(.baja){display:none}
+  .saludo,.gestos,.cosa,.cosa:nth-child(even),.preguntas,.pasos{grid-template-columns:minmax(0,1fr)}
+  .cosa:nth-child(even) .texto{order:0}
+  .portada{background:radial-gradient(120vw 90vw at 50% 62%,color-mix(in srgb,var(--luz) 24%,var(--noche)),transparent 72%) var(--noche)}
+  .saludo{gap:0;padding-top:12px}
+  .saludo p.entrada{font-size:18px;margin-top:16px}
+  .saludo canvas{height:300px}
+  .botones .boton{flex:1 1 100%}
+  .gestos canvas{height:300px;order:-1;margin-block:-24px}
+  .novedades{columns:1}
+  .cifras{grid-template-columns:minmax(0,1fr);gap:28px}
+  .cifras b{font-size:56px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="noche portada banda">
+  <div class="dentro">
+    <nav class="arriba" aria-label="Principal">
+      <b><img src="img/icono.png" width="30" height="30" alt="">Codeck</b>
+      <a href="#que-hace">Qué hace</a>
+      <a href="#codi">Codi</a>
+      <a href="#novedades">Novedades</a>
+      <a class="baja" href="#instalar">Instalar</a>
+    </nav>
+    <div class="saludo">
+      <div>
+        <h1>Todos tus Claude&nbsp;Code, en una sola ventana</h1>
+        <p class="entrada">Conversaciones, terminales, archivos y Git de cada proyecto, estén en un servidor, en WSL o en tu equipo. Un programa para Windows que casi no gasta.</p>
+        <div class="botones">
+          <a class="boton" data-descarga href="https://github.com/JesusLopezDAW/codeck-download/releases/latest/download/Codeck.exe">Descargar para Windows</a>
+          <button class="boton" data-envia hidden>Enviar el enlace a mi PC</button>
+        </div>
+        <p class="dato"><span data-version></span>Un solo archivo, sin instalador.</p>
+      </div>
+      <canvas id="codi-portada" role="img" aria-label="Codi, la mascota de Codeck: una llama azul que teclea en un portátil"></canvas>
+    </div>
+    <div class="pantalla">
+      <picture>
+        <source media="(max-width:820px)" srcset="img/permiso-movil.webp" width="1080" height="928">
+        <img class="ventana" src="img/permiso.webp" width="1920" height="1140" alt="Una conversación en Codeck: Claude propone un cambio en Pedido.php y espera a que se le dé permiso. Codi levanta la mano.">
+      </picture>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="banda" id="video" style="padding-bottom:0">
+  <div class="dentro">
+    <video class="ventana" controls playsinline preload="none" poster="img/video.webp" src="video.mp4" aria-label="Vídeo de presentación de Codeck" width="1920" height="1080" style="width:100%"></video>
+  </div>
+</section>
+
+<section class="banda" id="que-hace">
+  <div class="dentro">
+    <div class="cosa">
+      <div class="texto">
+        <h2>Al abrirlo ya sabes por dónde seguir</h2>
+        <p>Qué conversaciones te esperan y qué dijo Claude en cada una, las tareas por hacer y lo que falta por confirmar o subir en Git.</p>
+        <p>Con <kbd>Ctrl</kbd> <kbd>Espacio</kbd> sale Codi, tu asistente: busca, abre, ordena y cambia los ajustes por ti.</p>
+      </div>
+      <picture>
+        <source media="(max-width:820px)" srcset="img/asistente-movil.webp" width="860" height="560">
+        <img class="ventana" loading="lazy" src="img/asistente.webp" width="1920" height="1140" alt="El resumen de Inicio con el asistente abierto, que contesta qué hay a medias.">
+      </picture>
+    </div>
+    <div class="cosa">
+      <div class="texto">
+        <h2>Varias conversaciones a la vez</h2>
+        <p>Arrastra una pestaña a un lado o a una esquina y se ven juntas, aunque cada una esté en un servidor distinto.</p>
+        <p>También se preguntan entre ellas: Claude consulta a otra conversación y sigue con lo que le conteste. La primera vez te pide permiso.</p>
+      </div>
+      <picture>
+        <source media="(max-width:820px)" srcset="img/cuatro-movil.webp" width="1030" height="760">
+        <img class="ventana" loading="lazy" src="img/cuatro.webp" width="1920" height="1140" alt="Cuatro conversaciones de tres proyectos, una en cada esquina de la ventana.">
+      </picture>
+    </div>
+    <div class="cosa">
+      <div class="texto">
+        <h2>Compara Desarrollo con Producción</h2>
+        <p>Un proyecto entero o un solo archivo, línea a línea: qué cambia, qué falta y qué sobra.</p>
+        <p>Y edita ahí mismo. Si alguien ha tocado el archivo mientras tanto, no lo pisa. En Producción siempre pregunta antes de guardar.</p>
+      </div>
+      <picture>
+        <source media="(max-width:820px)" srcset="img/comparar-movil.webp" width="1080" height="400">
+        <img class="ventana" loading="lazy" src="img/comparar.webp" width="1920" height="1140" alt="El archivo precios.php de Desarrollo comparado con el de Producción: dos líneas distintas.">
+      </picture>
+    </div>
+    <div class="cosa">
+      <div class="texto">
+        <h2>Apunta lo que falta y que lo haga Claude</h2>
+        <p>Un tablero con las tareas de todos tus proyectos. Pulsa «Que lo haga Claude» y empieza en una conversación nueva.</p>
+        <p>Las conversaciones que ya tienes salen en la columna de su estado, sin mantener nada a mano.</p>
+      </div>
+      <picture>
+        <source media="(max-width:820px)" srcset="img/tareas-movil.webp" width="900" height="960">
+        <img class="ventana" loading="lazy" src="img/tareas.webp" width="1920" height="1140" alt="El tablero de tareas con las columnas Por hacer, En curso, Por probar y En espera.">
+      </picture>
+    </div>
+  </div>
+</section>
+
+<section class="banda noche" id="codi">
+  <div class="dentro gestos">
+    <div>
+      <h2>Mira a Codi y sabrás cómo va Claude</h2>
+      <p>Se asoma a la caja donde escribes. Prueba sus gestos y elige cómo quieres que sea.</p>
+      <fieldset><legend>Sus gestos</legend><div class="opciones" id="gestos"></div><p id="dice" aria-live="polite"></p></fieldset>
+      <fieldset style="margin-top:14px"><legend>Su skin</legend><div class="opciones" id="skins"></div></fieldset>
+    </div>
+    <canvas id="codi-gestos" role="img" aria-label="Codi haciendo el gesto elegido"></canvas>
+  </div>
+</section>
+
+<section class="banda claro">
+  <div class="dentro">
+    <h2>Lo dejas abierto y no se nota</h2>
+    <div class="cifras">
+      <div><b>65 MB</b><span>de memoria, más o menos. Está escrito en Rust y no lleva un navegador dentro.</span></div>
+      <div><b>0 %</b><span>de procesador cuando no pasa nada: solo dibuja si algo cambia.</span></div>
+      <div><b>15 MB</b><span>ocupa el programa. Un archivo, y tus datos al lado.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="banda" id="novedades">
+  <div class="dentro">
+    <h2>Lo nuevo de la 1.4.0</h2>
+    <ul class="novedades">
+      <li><h3>Codi</h3><p>Se presenta al empezar, la haces a tu gusto con siete caracteres y ocho skins, y te guía en los primeros pasos.</p></li>
+      <li><h3>Resumen al entrar</h3><p>Lo que te espera, por dónde seguir y lo que falta por hacer, en una sola pantalla.</p></li>
+      <li><h3>Editar archivos</h3><p>En cualquier proyecto y servidor. Lo que cierres sin guardar se puede recuperar.</p></li>
+      <li><h3>Comparar</h3><p>Un proyecto o un archivo con el de otro servidor.</p></li>
+      <li><h3>Git sin terminal</h3><p>Baja lo nuevo, cambia de rama, mira el historial y guarda aparte los cambios a medias.</p></li>
+      <li><h3>En paralelo</h3><p>Varias conversaciones en el mismo proyecto, cada una en su copia. Llevas lo hecho con un clic.</p></li>
+      <li><h3>Notas en los cambios</h3><p>Escribe en cada línea qué quieres que cambie y mándaselo todo junto a Claude.</p></li>
+      <li><h3>Más fiable por SSH</h3><p>Si se va la red, todo vuelve a su sitio al recuperarse, sin tener que pulsar nada.</p></li>
+      <li><h3>Barra de abajo</h3><p>Quién te espera, quién trabaja, los servidores, Git, las tareas y el consumo de Claude, desde cualquier pestaña.</p></li>
+      <li><h3>El asistente es Codi</h3><p>Ya no ocupa una columna: es una ventana que llevas a donde quieras y del tamaño que quieras.</p></li>
+      <li><h3>Avisa de las versiones nuevas</h3><p>A los pocos minutos de salir, aunque Codeck esté detrás.</p></li>
+      <li><h3>Más ligero</h3><p>Con los documentos y las conversaciones largas, y con las terminales que no paran de escribir.</p></li>
+    </ul>
+    <a class="enlace" href="https://github.com/JesusLopezDAW/codeck-download/releases">Qué ha cambiado en todas las versiones</a>
+  </div>
+</section>
+
+<section class="banda noche" id="instalar">
+  <div class="dentro">
+    <h2>En marcha en tres pasos</h2>
+    <ol class="pasos">
+      <li><h3>Guárdalo en su carpeta</h3><p>Por ejemplo en <code>Documentos\Codeck</code>. Ahí dejará también tus servidores y tus preferencias.</p></li>
+      <li><h3>Ábrelo</h3><p>La primera vez Windows puede avisar de que no lo conoce, porque no está firmado. Pulsa <code>Más información</code> y <code>Ejecutar de todas formas</code>.</p></li>
+      <li><h3>Sigue a Codi</h3><p>Conecta tu cuenta de Claude, encuentra los servidores que ya usas en SSH, VS Code, PuTTY o WSL y propone tus proyectos.</p></li>
+    </ol>
+    <div class="final">
+      <div class="botones">
+        <a class="boton" data-descarga href="https://github.com/JesusLopezDAW/codeck-download/releases/latest/download/Codeck.exe">Descargar para Windows</a>
+        <button class="boton" data-envia hidden>Enviar el enlace a mi PC</button>
+      </div>
+      <p>Después se actualiza cuando tú quieras: avisa y enseña lo que cambia.</p>
+    </div>
+  </div>
+</section>
+
+<section class="banda">
+  <div class="dentro preguntas">
+    <h2>Antes de descargarlo</h2>
+    <div>
+      <details open><summary>¿Qué necesito?</summary><p>Windows y una cuenta de Claude con acceso a Claude Code. Si Claude Code no está puesto en un servidor o en tu equipo, Codeck lo instala con un botón. Para los servidores, poder entrar con clave SSH.</p></details>
+      <details><summary>¿Hace falta tener servidores?</summary><p>No. También trabaja en carpetas de tu equipo y en el Linux de Windows (WSL), igual que en un servidor.</p></details>
+      <details><summary>¿Codeck ve mi cuenta de Claude?</summary><p>No. La sesión se inicia con el propio Claude Code, y Codeck no ve, guarda ni reenvía claves ni sesiones.</p></details>
+      <details><summary>¿Dónde se guardan mis datos?</summary><p>En archivos al lado del programa, en tu equipo. Para llevártelos a otro, copias la carpeta.</p></details>
+      <details><summary>¿Cómo sé que la descarga es la buena?</summary><p>GitHub publica la huella de cada versión. En PowerShell, <code>Get-FileHash Codeck.exe</code> tiene que dar <span data-huella>la que sale en <a href="https://github.com/JesusLopezDAW/codeck-download/releases/latest">la última versión</a></span>. Las actualizaciones la comprueban solas.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="dentro"><span>Codeck no es un producto de Anthropic.</span><a href="https://github.com/JesusLopezDAW/codeck-download/releases">Todas las versiones</a></div></footer>
+
+<script src="codi.js"></script>
+<script>
+{
+  const $ = (s, de = document) => de.querySelector(s), $$ = s => document.querySelectorAll(s);
+  const GESTOS = [
+    ['trabaja', 'Trabajando', 'Claude está en ello. Puedes ir a otra cosa.'],
+    ['piensa', 'Pensando', 'Le está dando vueltas antes de contestar.'],
+    ['avisa', 'Te necesita', 'Claude espera tu permiso o una respuesta. Si es en otra conversación, al pulsar a Codi vas a ella.'],
+    ['contenta', 'Ha terminado', 'Ya está hecho. Toca mirar cómo ha quedado.'],
+    ['mal', 'Algo va mal', 'Algo se ha cortado. Codeck te dice qué y cómo seguir.'],
+    ['atenta', 'Te escucha', 'Estás escribiendo y te presta atención.'],
+    ['dormida', 'Dormida', 'Llevas un rato sin tocar nada. Duerme, y así no gasta.'],
+  ];
+  const portada = Codi.pon($('#codi-portada')), grande = Codi.pon($('#codi-gestos'));
+  $('#gestos').innerHTML = GESTOS.map(([id, nombre], i) => `<label><input type="radio" name="gesto" value="${id}"${i ? '' : ' checked'}><span>${nombre}</span></label>`).join('');
+  $('#skins').innerHTML = Object.entries(Codi.SKINS).map(([id, [nombre, punta, base]], i) => `<label><input type="radio" name="skin" value="${id}"${i ? '' : ' checked'}><span><i style="background:linear-gradient(${punta},${base})"></i>${nombre}</span></label>`).join('');
+  $('#dice').textContent = GESTOS[0][2];
+  $('#gestos').onchange = e => {
+    grande.animo(e.target.value);
+    $('#dice').textContent = GESTOS.find(g => g[0] === e.target.value)[2];
+  };
+  // La página se ilumina con la llama. Galaxia y Noche son oscuras: dan la luz con la punta, aclarada.
+  const LUCES = { galaxia: '#a9bcff', noche: '#c3c9e6', fuego: '#ffc552', chicle: '#ffb8d6', bosque: '#b5eba0', nieve: '#dcebff', corona: '#d9bfff', clasica: '#9deee2' };
+  $('#skins').onchange = e => {
+    grande.skin(e.target.value);
+    portada.skin(e.target.value);
+    document.documentElement.style.setProperty('--luz', LUCES[e.target.value]);
+  };
+
+  // En un móvil o en otro sistema el programa no sirve: lo útil es llevarse el enlace.
+  const enlace = location.protocol.startsWith('http') ? location.href.split('#')[0] : 'https://github.com/JesusLopezDAW/codeck-download';
+  if (!/Windows/.test(navigator.userAgent)) {
+    $$('[data-descarga]').forEach(a => { a.classList.add('otro'); a.textContent = 'Descargar Codeck.exe'; });
+    $$('[data-envia]').forEach(b => {
+      b.hidden = false;
+      b.parentNode.prepend(b);
+      b.onclick = async () => {
+        try {
+          if (navigator.share) return await navigator.share({ title: 'Codeck para Windows', url: enlace });
+          await navigator.clipboard.writeText(enlace);
+          b.textContent = 'Enlace copiado';
+        } catch (e) {
+          if (e.name !== 'AbortError') b.textContent = enlace;
+        }
+      };
+    });
+  }
+
+  // La versión que se descarga, si GitHub contesta. Sin esto la página vale igual.
+  fetch('https://api.github.com/repos/JesusLopezDAW/codeck-download/releases/latest').then(r => r.ok ? r.json() : Promise.reject()).then(v => {
+    const a = v.assets.find(a => a.name === 'Codeck.exe'), dia = new Date(v.published_at).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('[data-version]').textContent = `Versión ${v.tag_name.replace(/^v/, '')}, del ${dia}. `;
+    if (a?.digest?.startsWith('sha256:')) {
+      const c = document.createElement('code');
+      c.textContent = a.digest.slice(7).toUpperCase();
+      $('[data-huella]').replaceChildren(c);
+    }
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>
